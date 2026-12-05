@@ -10,11 +10,12 @@ import {
   filteringHandler,
   getThemeColor,
   setThemeColor,
+  sortingHandler,
 } from "./functions";
+
 import { ShowNote } from "./components/showNoteOnClick";
 function App() {
   console.log();
-
   const [habits, setAHabit] = useState(getHabitsFromLocalStorage());
   const [isThemeDark, setIsThemeDark] = useState(getThemeColor());
   console.log(habits);
@@ -24,12 +25,18 @@ function App() {
   const [forEditing, setForEditing] = useState(false);
   const [editId, setEditId] = useState("");
   const [highLightedElement, setHighLightedElement] = useState("All");
-  // default value of filitered habits should be none since the website starts with the filiter "All"
-  const [filiteredHabits, setFilteredHabits] = useState([]);
+  const [currentSortingMethod, setCurrentSortingMethod] = useState("newest");
+  const [sortedHabits, setSortedHabits] = useState([]);
+  // default value of filtered habits should be none since the website starts with the filiter "All"
+
+  const [filteredHabits, setFilteredHabits] = useState(habits);
   // const [sortBy, setSortBy] = useState("newest-first"); add dates first
+  // Warning: useEffects zone
   useEffect(() => {
     setInLocalStorage(habits);
     console.log(habits);
+
+    filteringHandler(highLightedElement, habits, setFilteredHabits);
   }, [habits]);
 
   useEffect(() => {
@@ -38,10 +45,22 @@ function App() {
       habits,
       setFilteredHabits,
     );
+    sortingHandler(currentSortingMethod, filtered, setSortedHabits);
     console.log("filter:", filtered);
-    //  didn't call setfilteredHabits here because it will cause an error
+    //  didn't call setFilteredHabits here because it will cause an error
   }, [highLightedElement]);
+  useEffect(() => {
+    let ourHabits = habits;
+    if (highLightedElement !== "All") {
+      console.log("All filter not checked");
+      // we need to use the filtered habits
+      ourHabits = filteredHabits;
+    }
 
+    sortingHandler(currentSortingMethod, ourHabits, setSortedHabits);
+
+    console.log(`New sorted habits: ${currentSortingMethod}.`, sortedHabits);
+  }, [currentSortingMethod, habits]);
   useEffect(() => {
     // change colors to dark/light
     console.log("theme has changed", isThemeDark === true ? "dark" : "light");
@@ -131,6 +150,11 @@ function App() {
             <path d="M21 15l-4 4l-4 -4m4 4v-14" />
           </svg>
           <select
+            onChange={(e) => {
+              const newValue = e.target.value;
+              // Change the current filter to whatever new value is.
+              setCurrentSortingMethod(newValue);
+            }}
             aria-label="Sort habits"
             className="h-9 appearance-none bg-neutral-900 border border-neutral-800 rounded-lg pl-9 pr-9 text-sm text-neutral-200 cursor-pointer hover:border-neutral-700 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 [color-scheme:dark]"
           >
@@ -158,7 +182,26 @@ function App() {
           isItOpened={isItOpened}
           setIsItOpened={setIsItOpened}
         ></AddANewHabitButton>
-        {highLightedElement === "All"
+        {sortedHabits.map((habit) => {
+          console.log("I am doing so bro");
+          return (
+            <CreateAHabit
+              habits={habits}
+              setAHabit={setAHabit}
+              key={habit.id}
+              isNoteOpen={isNoteOpen}
+              setIsNoteOpen={setIsNoteOpen}
+              habit={habit}
+              forEditing={forEditing}
+              setForEditing={setForEditing}
+              setEditId={setEditId}
+              setIsItOpened={setIsItOpened}
+              setCurrentHabit={setCurrentHabit}
+            />
+          );
+        })}
+
+        {/* {highLightedElement === "All"
           ? habits.map((habit) => {
               return (
                 <CreateAHabit
@@ -176,7 +219,7 @@ function App() {
                 />
               );
             })
-          : filiteredHabits.map((habit) => {
+          : filteredHabits.map((habit) => {
               return (
                 <CreateAHabit
                   habits={habits}
@@ -192,7 +235,7 @@ function App() {
                   setCurrentHabit={setCurrentHabit}
                 />
               );
-            })}
+            })} */}
 
         <HiddenForm
           isItOpened={isItOpened}

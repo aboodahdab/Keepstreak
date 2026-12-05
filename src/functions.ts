@@ -1,3 +1,32 @@
+const alphabet = [
+  "a",
+  "b",
+  "c",
+  "d",
+  "e",
+  "f",
+  "g",
+  "h",
+  "i",
+  "j",
+  "k",
+  "l",
+  "m",
+  "n",
+  "o",
+  "p",
+  "q",
+  "r",
+  "s",
+  "t",
+  "u",
+  "v",
+  "w",
+  "x",
+  "y",
+  "z",
+];
+// TPD is Times Per Day.
 function getHabitsFromLocalStorage() {
   const data = localStorage.getItem("habits");
   const parsed_data = JSON.parse(data);
@@ -49,27 +78,61 @@ function editHabit(editingData, id, setAHabit, habits) {
   setAHabit(array);
 }
 
-function checkInput(inputValue, notes, clickTimes) {
-  if (inputValue.length > 50) {
-    console.log("Name is too big.");
-    return;
+function checkInput(
+  name,
+  notes,
+  TPD,
+  setNameError,
+  setNotesError,
+  setTPDError,
+) {
+  let state = true;
+  if (!name) {
+    setNameError("Give your habit a name.");
+    console.log("Give your habit a name.");
+    setTimeout(() => {
+      setNameError("");
+    }, 4500);
+    state = false;
   }
-  if (inputValue === "") {
-    console.log("Nothing got entered.");
-    return;
+
+  if (!Number.isInteger(TPD) || TPD < 1 || TPD > 25) {
+    console.log("Enter a whole number from 1 to 25 for Times Per Day.");
+    setTPDError("Enter a whole number from 1 to 25 for Times Per Day.");
+    setTimeout(() => {
+      setTPDError("");
+    }, 4500);
+    state = false;
   }
-  if (notes.length > 150) {
-    console.log("Note is too big, max is 150 characters.");
-    return;
-  }
-  if (clickTimes > 25) {
-    console.log(
-      "Who does something more than 25 times a day? (other than breathing I guess)",
-    );
-    return;
-  }
-  return true;
+
+  return state;
 }
+
+function numberHabit(habit) {
+  // A to Z based
+  let finalIndex = 27;
+  console.log(habit);
+  const firstLetter = habit.name[0].toLowerCase();
+
+  if (alphabet.includes(firstLetter)) {
+    console.log("that's easy enough");
+    finalIndex = alphabet.indexOf(firstLetter) + 1;
+  } else {
+    for (let k = 1; k < habit.name.length; k += 1) {
+      const character = habit.name[k].toLowerCase();
+      if (alphabet.includes(character)) {
+        console.log("Found one");
+
+        finalIndex = alphabet.indexOf(character) + 1;
+        console.log(habit);
+
+        break;
+      }
+    }
+  }
+  return finalIndex;
+}
+
 function decrementCompletionTimes(habits, id, setAHabit) {
   const array = [];
   habits.map((habit) => {
@@ -122,7 +185,7 @@ function filteringHandler(state, habits, setFilteredHabits) {
 
     return habits;
   } else if (state === "To-do") {
-    console.log("to do filter checked");
+    console.log("To do filter checked");
     result = filterTasks(false, habits);
   } else if (state === "Done") {
     result = filterTasks(true, habits);
@@ -142,7 +205,45 @@ function getThemeColor() {
   }
   return theme;
 }
+function sortAToZ(habits) {
+  const sortedHabits = [...habits].sort((a, b) => {
+    const indexA = a.AToZRank;
+    const indexB = b.AToZRank;
+
+    if (indexA === indexB) {
+      return;
+    }
+    return indexA - indexB;
+  });
+  return sortedHabits;
+}
+function sortingHandler(currentSortingMethod, habits, setSortedHabits) {
+  let sortedHabits = [];
+
+  if (currentSortingMethod === "oldest") {
+    sortedHabits = habits;
+  } else if (currentSortingMethod === "newest") {
+    sortedHabits = habits.toReversed();
+  } else if (currentSortingMethod === "az") {
+    sortedHabits = sortAToZ(habits);
+  }
+  console.log(sortedHabits, "new ones listen to me");
+  setSortedHabits(sortedHabits);
+}
+function getCreatedAt(id, habits) {
+  // Get the time of it when it got created
+  for (let i = 0; i < habits.length; i += 1) {
+    if (habits[i].id === id) {
+      return habits[i]["createdAt"];
+    }
+  }
+}
+
+// Export all functions.
 export {
+  getCreatedAt,
+  sortingHandler,
+  numberHabit,
   getThemeColor,
   setThemeColor,
   filteringHandler,

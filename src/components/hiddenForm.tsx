@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { checkInput, editHabit } from "../functions";
+import { useState, useRef, useEffect } from "react";
+import { checkInput, editHabit, getCreatedAt, numberHabit } from "../functions";
 
 type input = {
   isItOpened: boolean;
@@ -20,18 +20,35 @@ function HiddenForm({
   const [IsPickerShown, setIsPickerShown] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [repeats, setRepeats] = useState([]);
-  const [timesOfClick, setTimesOfClick] = useState(1);
+
   const [clickTimes, setClickTimes] = useState(1);
   const [notes, setNotes] = useState("");
+  const [TPDError, setTPDError] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [notesError, setNotesError] = useState("");
+  const repeatsElement = useRef();
+
+  const resetInput = () => {
+    setInputValue("");
+  };
+  const resetTPD = () => {
+    setClickTimes(1);
+  };
+  const resetNotes = () => {
+    setNotes("");
+  };
+  // const [repeatingHint, setRepeatingHint] = useState(false);
+
   //   coming soon:
   //   const [icons,setIcons]=useState(null)
 
-  let timesOfCompletion = null;
-  // editing Times of click
+  // TPD is Times Per Day.
   let editingTPD = 0;
+  let timesOfCompletion = null;
   let originalInputValue = "";
   let originalNote = "";
   let originalRepeats = [];
+  let doneOrNot = false;
   if (forEditing) {
     habits.map((habit) => {
       if (habit.id === editId) {
@@ -40,70 +57,135 @@ function HiddenForm({
         originalInputValue = habit["name"];
         originalNote = habit["note"];
         originalRepeats = habit["repeats"];
+        doneOrNot = habit["done"];
 
-        console.log(
-          editingTPD,
-          originalNote,
-          originalRepeats,
-          originalInputValue,
-        );
+        // console.log(
+        //   editingTPD,
+        //   originalNote,
+        //   originalRepeats,
+        //   originalInputValue,
+        // );
       }
     });
   }
-  function editHandler() {
-    if (!checkInput(inputValue, notes, clickTimes)) {
+
+  useEffect(() => {
+    if (forEditing) {
+      setRepeats(originalRepeats);
+      setInputValue(originalInputValue);
+      setNotes(originalNote);
+    }
+  }, [forEditing]);
+  useEffect(() => {
+    if (!forEditing) {
       return;
     }
+    const array = repeatsElement.current.children;
+
+    let repeats2 = repeats.length === 0 ? originalRepeats : repeats;
+
+    for (let i = 0; i < array.length; i += 1) {
+      const val = array[i].dataset.value;
+      const element = array[i];
+
+      if (repeats2.includes(val)) {
+        element.classList.add("bg-neutral-100");
+        element.classList.add("text-neutral-400");
+        element.dataset.activated = true;
+      }
+    }
+  }, [forEditing]);
+
+  function editHandler() {
+    if (
+      !checkInput(
+        inputValue,
+        notes,
+        clickTimes,
+        setNameError,
+        setNotesError,
+        setTPDError,
+      )
+    ) {
+      return;
+    }
+    const createdAt = getCreatedAt(editId, habits);
+    const query = {
+      done: doneOrNot,
+      id: editId,
+      name: inputValue,
+      repeats: repeats,
+      timesPerDay: clickTimes,
+      note: notes,
+      timesOfCompletion: timesOfCompletion,
+      createdAt: createdAt,
+    };
+
+    const index = numberHabit(query);
 
     editHabit(
       {
-        id: editId,
-        name: inputValue,
-        repeats: repeats,
-        timesPerDay: clickTimes,
-        note: notes,
-        timesOfCompletion: timesOfCompletion,
+        ...query,
+        AToZRank: index,
       },
       editId,
       setAHabit,
       habits,
     );
-    setIsItOpened(false);
-    setForEditing(false);
+    closeModal();
   }
   function itsClicked(event) {
-    setTimesOfClick(timesOfClick + 1);
     const element: HTMLElement = event.target;
     const datasetValue = element.dataset.value;
-    element.classList.toggle("bg-neutral-100");
-    element.classList.toggle("text-neutral-900");
-    element.classList.toggle("text-neutral-400");
     // console.log(repeats.includes(datasetValue));
 
-    if (timesOfClick % 2 === 0) {
+    if (element.dataset.activated) {
       if (repeats.includes(datasetValue)) {
         const repeats2 = repeats.filter((x) => x !== datasetValue);
 
         setRepeats(repeats2);
+        console.log("repeats2 ", repeats2);
+        element.classList.toggle("bg-neutral-100");
+        element.classList.toggle("text-neutral-900");
+        element.classList.toggle("text-neutral-400");
         return;
       }
     }
-
+    element.classList.toggle("bg-neutral-100");
+    element.classList.toggle("text-neutral-900");
+    element.classList.toggle("text-neutral-400");
+    if (repeats.includes(datasetValue)) {
+      return;
+    }
     setRepeats([...repeats, datasetValue]);
   }
 
   function closeModal() {
+    resetInput();
+    resetNotes();
+    resetTPD();
+    setIsItOpened(false);
     if (forEditing) {
       setForEditing(false);
     }
-    setIsItOpened(false);
   }
 
   function addAHabit() {
     // check if the input is ok.
-    if (!checkInput(inputValue, notes, clickTimes)) {
+    if (
+      !checkInput(
+        inputValue,
+        notes,
+        clickTimes,
+        setNameError,
+        setNotesError,
+        setTPDError,
+      )
+    ) {
       return;
     }
+
+    const index = numberHabit({ name: inputValue });
 
     const query = [
       ...habits,
@@ -115,32 +197,35 @@ function HiddenForm({
         timesPerDay: clickTimes,
         note: notes,
         timesOfCompletion: 0,
+        AToZRank: index,
+        createdAt: Date.now(),
       },
     ];
-
-    console.log(habits);
     setAHabit(query);
-
-    setIsItOpened(false);
+    console.log(habits);
+    closeModal();
   }
+
   return (
     <>
       <div
         id="habitModal"
-        className={` ${isItOpened === false ? "hidden" : ""} fixed inset-0 bg-black/60 flex items-center justify-center z-50`}
+        className={` ${isItOpened === false ? "hidden" : ""} fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4`}
         onMouseDown={(e) => {
           if (e.target === e.currentTarget) {
             closeModal();
           }
         }}
       >
-        <div className="bg-neutral-800 rounded-xl p-6 w-80 relative">
+        <div className="bg-neutral-800 border border-neutral-700 rounded-xl p-5 w-full max-w-xs max-h-[90dvh] overflow-y-auto relative">
           {/* <!-- Close button --> */}
           <button
             // onClick={document.getElementById('habitModal').classList.add('hidden')"
             aria-label="Close"
-            onClick={closeModal}
-            className="absolute top-3 right-3 text-neutral-400 cursor-pointer"
+            onClick={() => {
+              closeModal();
+            }}
+            className="absolute top-5 right-5 text-neutral-400 cursor-pointer"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -158,72 +243,163 @@ function HiddenForm({
             </svg>
           </button>
 
-          <h3 className="text-neutral-100 text-sm font-medium mb-4">
-            New habit
+          <h3 className="text-neutral-100 text-sm font-medium mb-3.5">
+            {forEditing === true ? "Edit Habit" : "New habit"}
           </h3>
 
-          <input
-            key={`input-text-${forEditing}`}
-            defaultValue={forEditing === true ? originalInputValue : ""}
-            placeholder="e.g. Go to the gym"
-            onChange={(e) => {
-              const value = e.target.value;
-              console.log(value);
-              setInputValue(value);
-            }}
-            type="text"
-            className="w-full bg-neutral-900 border border-neutral-600 rounded-lg px-3 py-2 text-sm text-neutral-100 placeholder-neutral-500 mb-4"
-          />
+          {/* Error banner: commented out (each field shows its own error now).
+          <div
+            role="alert"
+            className="mb-4 flex items-center gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300"
+          >
+            <svg
+              className="shrink-0"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+            <span>Please fix the highlighted fields.</span>
+          </div>
+          */}
 
-          <p className="text-xs text-neutral-400 mb-2">Icon</p>
-          <div className="flex gap-2 mb-4"></div>
+          <div className="mb-3">
+            <div className="relative">
+              <input
+                key={`input-text-${forEditing}`}
+                defaultValue={inputValue}
+                placeholder="e.g. Go to the gym"
+                maxLength={50}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  console.log(value);
+                  setInputValue(value);
+                }}
+                type="text"
+                className={`w-full h-9 bg-neutral-900 border border-neutral-500   rounded-lg pl-3 pr-14 text-sm text-neutral-100 placeholder-neutral-500 outline-none  focus-visible:ring-2 focus-visible:ring-neutral-500 ${nameError.length > 1 && "border-red-500/60 focus-visible:ring-2 focus-visible:ring-red-500/40"} `}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-500"
+              >
+                {/* replace(/\s+/g, " "); removes multiple spaces and replaces them with one */}
+                {inputValue.trim().replace(/\s+/g, " ").length}
+                /50
+              </span>
+            </div>
 
-          <label className="flex items-center justify-between mb-4 text-sm text-neutral-300">
-            Times per day
-            <input
-              type="number"
-              min="1"
-              defaultValue={forEditing === true ? editingTPD : "1"}
-              key={`click-times-${forEditing}`}
-              onChange={(e) => {
-                const value = +e.target.value;
-                // convert to int with +
+            <p
+              id="name-error"
+              role="alert"
+              className={`mt-1 items-center gap-1.5 text-xs text-red-400 ${nameError.length > 1 ? "flex" : "hidden"}`}
+            >
+              <svg
+                className="shrink-0"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+              </svg>
+              {nameError}
+            </p>
+          </div>
 
-                setClickTimes(+value);
-              }}
-              className="w-16 bg-neutral-900 border border-neutral-600 rounded-lg px-2 py-1 text-sm text-neutral-100 text-center"
-            />
-          </label>
+          <p className="text-xs text-neutral-400 mb-1.5">Icon</p>
+          <div className="flex gap-2 mb-3"></div>
 
-          <label className="flex items-center gap-2 mb-3 text-sm text-neutral-300 cursor-pointer">
-            <input
-              type="checkbox"
-              onChange={(e) => {
-                // toggle it
-                const currentState = e.target.checked;
+          <div className="mb-3">
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-2 text-sm text-neutral-300">
+                Times per day
+                <input
+                  type="number"
+                  min="1"
+                  max="25"
+                  aria-invalid="true"
+                  aria-describedby="times-error"
+                  defaultValue={forEditing === true ? editingTPD : "1"}
+                  key={`click-times-${forEditing}`}
+                  onChange={(e) => {
+                    const value = +e.target.value;
+                    // convert to int with +
 
-                if (currentState) {
-                  setIsPickerShown(true);
-                  return;
-                }
+                    setClickTimes(+value);
+                  }}
+                  className={`w-14 h-8 bg-neutral-900 border border-netural-500 focus-visible:ring-2 focus-visible:ring-neutral-500
+                      rounded-lg px-2 text-sm text-neutral-100 text-center outline-none ${nameError.length > 1 && "border-red-500/60 focus-visible:ring-2 focus-visible:ring-red-500/40"}`}
+                />
+              </label>
 
-                setIsPickerShown(false);
-              }}
-              className="cursor-pointer"
-            />
-            Repeats
-          </label>
+              <label className="flex items-center gap-2 text-sm text-neutral-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  onChange={(e) => {
+                    // toggle it
+                    const currentState = e.target.checked;
+
+                    if (currentState) {
+                      setIsPickerShown(true);
+                      return;
+                    }
+
+                    setIsPickerShown(false);
+                  }}
+                  className="cursor-pointer"
+                />
+                Repeats
+              </label>
+            </div>
+
+            <p
+              id="times-error"
+              role="alert"
+              className={`mt-1  items-center gap-1.5 text-xs text-red-400 ${TPDError.length > 0 ? "flex" : "hidden"}`}
+            >
+              <svg
+                className="shrink-0"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+              </svg>
+              Enter a whole number from 1 to 25.
+            </p>
+          </div>
 
           <div
             id="dayPicker"
-            className={`${IsPickerShown === false ? "hidden" : ""}  mb-4`}
+            className={`${IsPickerShown === false ? "hidden" : ""}  mb-3`}
           >
-            <p className="text-xs text-neutral-400 mb-2">Repeat on </p>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1.5" ref={repeatsElement}>
               <button
+                data-activated={false}
                 data-value="Su"
-                type="button"
                 onClick={itsClicked}
+                type="button"
                 className="w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer"
               >
                 Su
@@ -231,12 +407,14 @@ function HiddenForm({
               <button
                 data-value="M"
                 type="button"
+                data-activated={false}
                 onClick={itsClicked}
                 className="w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer"
               >
                 M
               </button>
               <button
+                data-activated={false}
                 data-value="Tu"
                 type="button"
                 onClick={itsClicked}
@@ -245,6 +423,7 @@ function HiddenForm({
                 Tu
               </button>
               <button
+                data-activated={false}
                 data-value="W"
                 type="button"
                 onClick={itsClicked}
@@ -253,6 +432,7 @@ function HiddenForm({
                 W
               </button>
               <button
+                data-activated={false}
                 data-value="Th"
                 type="button"
                 onClick={itsClicked}
@@ -261,6 +441,7 @@ function HiddenForm({
                 Th
               </button>
               <button
+                data-activated={false}
                 data-value="F"
                 type="button"
                 onClick={itsClicked}
@@ -269,6 +450,7 @@ function HiddenForm({
                 F
               </button>
               <button
+                data-activated={false}
                 data-value="Sa"
                 type="button"
                 onClick={itsClicked}
@@ -277,20 +459,35 @@ function HiddenForm({
                 Sa
               </button>
             </div>
+            <p
+              className={`mt-1.5 text-xs italic text-neutral-500 ${repeats.length > 0 && "hidden"} `}
+            >
+              Leaving all days unselected may not repeat
+            </p>
+          </div>
+          <div className="relative">
+            <textarea
+              key={`textarea-notes-${forEditing}`}
+              maxLength={150}
+              placeholder="e.g. Pack gym clothes the night before and go straight after work"
+              defaultValue={notes}
+              onChange={(e) => {
+                setNotes(e.target.value);
+              }}
+              className="w-full bg-neutral-900 border border-neutral-600 rounded-lg pl-3 pr-12 py-2 text-sm text-neutral-100 placeholder-neutral-500 mb-3.5 resize-none outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
+            ></textarea>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-500"
+            >
+              {/* replace(/\s+/g, " "); removes multiple spaces and replaces them with one */}
+              {notes.trim().replace(/\s+/g, " ").length}
+              /150
+            </span>
           </div>
 
-          <textarea
-            key={`textarea-notes-${forEditing}`}
-            placeholder="e.g. Pack gym clothes the night before and go straight after work"
-            defaultValue={forEditing === true ? originalNote : ""}
-            onChange={(e) => {
-              setNotes(e.target.value);
-            }}
-            className="w-full bg-neutral-900 border border-neutral-600 rounded-lg px-3 py-2 text-sm text-neutral-100 placeholder-neutral-500 mb-4 resize-none"
-          ></textarea>
-
           <button
-            className="w-full bg-neutral-100 text-neutral-900 text-sm font-medium py-2 rounded-lg cursor-pointer"
+            className="w-full bg-neutral-100 text-neutral-900 text-sm font-medium py-2 rounded-lg cursor-pointer transition-colors duration-300 hover:bg-white outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
             onClick={() => {
               if (forEditing === false) {
                 addAHabit();

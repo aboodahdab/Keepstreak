@@ -51,7 +51,7 @@ function CreateAHabit({
             aria-label="Edit habit"
             onClick={(event) => {
               const target = event.target;
-              const id: string = target.parentElement.parentElement.dataset.id;
+              const id = target.parentElement.parentElement.dataset.id;
 
               setIsItOpened(true);
               setForEditing(true);

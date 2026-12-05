@@ -33,7 +33,7 @@ function ShowNote({ isNoteOpen, currentHabit, setIsNoteOpen }) {
             </div>
 
             <p className="text-xs text-neutral-400 mb-2">Note</p>
-            <p className="bg-neutral-900 border border-neutral-700 rounded-lg p-3 text-sm text-neutral-200 leading-relaxed">
+            <p className="bg-neutral-900 border break-words border-neutral-700 rounded-lg p-3 text-sm text-neutral-200 leading-relaxed">
               {note}
             </p>
 
