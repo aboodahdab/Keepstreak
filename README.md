@@ -13,10 +13,17 @@
 
 <img width="350"  height="350" alt="favicon" src="https://github.com/user-attachments/assets/a38961f0-1ff7-4cc0-b69a-469b24d88ac4" />
 
+
 </div>
 
+
+### <p align="center">Check it out [here](https://aboodahdab.github.io/Keepstreak/). <p/>
+
+
+## Tech stack:coming soon
+## How to run: coming soon 
 ## To do
- 
+
 - [x] CRUD: create, read, update, and delete habits, saved in localStorage
 - [x] Mark done button with an x/y counter, undo, and a green done state
 - [x] Filter (All / To do / Done) and sort (A to Z, Newest first, Oldest first)
@@ -36,6 +43,6 @@
 - [ ] Polish: line icons, favicon, project name, responsive form, undo after delete, JSON export and import
  
 Not planned: separate goal field, reminder notifications.
- 
-## Tech stack:coming soon
-## How to run:coming soon
+
+
+
