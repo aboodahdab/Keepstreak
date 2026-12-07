@@ -19,9 +19,9 @@
 
 ### <p align="center">Check it out [here](https://aboodahdab.github.io/Keepstreak/). <p/>
 
-
-## Tech stack:coming soon
-## How to run: coming soon 
+## Features: Coming soon
+## Tech stack: Coming soon
+## How to run: Coming soon
 ## To do
 
 - [x] CRUD: create, read, update, and delete habits, saved in localStorage
