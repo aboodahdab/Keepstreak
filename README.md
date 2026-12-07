@@ -1,5 +1,5 @@
 # Keepstreak
-<p align="center"> A simple Habit Tracker to keep your habits streaks.</p>
+<p align="center"> A simple Habit Tracker made to keep your habits streaks.</p>
 <br />
 <div align="center">
   
@@ -22,15 +22,15 @@
 - [x] Filter (All / To do / Done) and sort (A to Z, Newest first, Oldest first)
 - [x] Form: click outside to close, name error message
 - [x] Note icon on a card opens the note in a popup
-- [ ] Warning before deleting a habit
-- [ ] Form: Enter to submit, validation and counters (name 50, note 150, times per day 1 to 25), emoji picker, repeat hint
+- [x] Warning before deleting a habit
+- [ ] Form: Enter to submit, validation and counters (name 50, note 150, times per day 1 to 25), emoji picker (not done), repeat hint
 - [ ] Empty state (message and button when there are no habits)
 - [ ] Data model: completion history per day, `createdAt`, soft delete (`deletedAt`), convert saved habits
 - [ ] Streaks and repeating days
 - [ ] Counter hidden for once-a-day and finished habits
-- [ ] Dashboard: today's progress, best streak, weekly rate
+- [ ] Dashboard: today's progress, best streak, weekly rate, settings
 - [ ] Recently deleted view (restore or delete forever) and a settings area
-- [ ] History calendar for each habit
+- [ ] History calendar for each habit (not planned much)
 - [ ] Sound effects with a mute toggle
 - [ ] Dark / light theme toggle
 - [ ] Polish: line icons, favicon, project name, responsive form, undo after delete, JSON export and import
