@@ -43,10 +43,8 @@ function setInLocalStorage(habits: object) {
   localStorage.setItem("habits", stringified_query);
 }
 
-function deleteHabit(event, setAHabit, habits) {
-  const target = event.target;
-  const parent = target.parentElement.parentElement;
-  const id = parent.dataset.id;
+function deleteHabit(habit, setAHabit, habits) {
+  const id = habit.id;
   console.log(id);
 
   deleteFromLocalStorage(id, setAHabit, habits);
@@ -133,7 +131,7 @@ function numberHabit(habit) {
   return finalIndex;
 }
 
-function decrementCompletionTimes(habits, id, setAHabit) {
+function decrementCompletionTimes(habits, id, setAHabit, setChangedStatus) {
   const array = [];
   habits.map((habit) => {
     const timesPerDay = habit["timesPerDay"];
@@ -146,8 +144,9 @@ function decrementCompletionTimes(habits, id, setAHabit) {
     array.push(habit);
   });
   setAHabit(array);
+  setChangedStatus(true);
 }
-function incrementCompletionTimes(habits, id, setAHabit) {
+function incrementCompletionTimes(habits, id, setAHabit, setChangedStatus) {
   const array = [];
   habits.map((habit) => {
     const timesPerDay = habit["timesPerDay"];
@@ -165,6 +164,7 @@ function incrementCompletionTimes(habits, id, setAHabit) {
     array.push(habit);
   });
   setAHabit(array);
+  setChangedStatus(true);
 }
 
 function filterTasks(doneOrNot, habits) {
@@ -205,6 +205,20 @@ function getThemeColor() {
   }
   return theme;
 }
+function sortOldestFirst(habits) {
+  const sortedHabits = [...habits].sort((a, b) => {
+    return a.createdAt - b.createdAt;
+  });
+
+  return sortedHabits;
+}
+function sortNewestFirst(habits) {
+  const sortedHabits = [...habits].sort((a, b) => {
+    return b.createdAt - a.createdAt;
+  });
+
+  return sortedHabits;
+}
 function sortAToZ(habits) {
   const sortedHabits = [...habits].sort((a, b) => {
     const indexA = a.AToZRank;
@@ -219,11 +233,12 @@ function sortAToZ(habits) {
 }
 function sortingHandler(currentSortingMethod, habits, setSortedHabits) {
   let sortedHabits = [];
+  console.log("habit sortingHandler", habits);
 
   if (currentSortingMethod === "oldest") {
-    sortedHabits = habits;
+    sortedHabits = sortOldestFirst(habits);
   } else if (currentSortingMethod === "newest") {
-    sortedHabits = habits.toReversed();
+    sortedHabits = sortNewestFirst(habits);
   } else if (currentSortingMethod === "az") {
     sortedHabits = sortAToZ(habits);
   }

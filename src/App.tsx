@@ -1,6 +1,6 @@
 import "./App.css";
 
-import { AddANewHabitButton } from "./components/addAHabit";
+import { NoHabitsYetDiv } from "./components/noHabitsYet";
 import { useEffect, useState } from "react";
 import { HiddenForm } from "./components/hiddenForm";
 import { CreateAHabit } from "./components/CreateAHabitHTML";
@@ -14,8 +14,8 @@ import {
 } from "./functions";
 
 import { ShowNote } from "./components/showNoteOnClick";
+import { DeleteWarningModal } from "./components/deleteWarning";
 function App() {
-  console.log();
   const [habits, setAHabit] = useState(getHabitsFromLocalStorage());
   const [isThemeDark, setIsThemeDark] = useState(getThemeColor());
   console.log(habits);
@@ -27,9 +27,11 @@ function App() {
   const [highLightedElement, setHighLightedElement] = useState("All");
   const [currentSortingMethod, setCurrentSortingMethod] = useState("newest");
   const [sortedHabits, setSortedHabits] = useState([]);
-  // default value of filtered habits should be none since the website starts with the filiter "All"
-
+  const [showDeleteWarning, setShowDeleteWarning] = useState(false);
   const [filteredHabits, setFilteredHabits] = useState(habits);
+  const [changedStatus, setChangedStatus] = useState("");
+
+  // default value of filtered habits should be none since the website starts with the filiter "All"
   // const [sortBy, setSortBy] = useState("newest-first"); add dates first
   // Warning: useEffects zone
   useEffect(() => {
@@ -50,6 +52,7 @@ function App() {
     //  didn't call setFilteredHabits here because it will cause an error
   }, [highLightedElement]);
   useEffect(() => {
+    console.log("changed prob");
     let ourHabits = habits;
     if (highLightedElement !== "All") {
       console.log("All filter not checked");
@@ -68,6 +71,13 @@ function App() {
 
   return (
     <>
+      <DeleteWarningModal
+        setAHabit={setAHabit}
+        currentHabit={currentHabit}
+        habits={habits}
+        showDeleteWarning={showDeleteWarning}
+        setShowDeleteWarning={setShowDeleteWarning}
+      />
       <button
         aria-label="Toggle dark theme"
         onClick={() => {
@@ -106,7 +116,7 @@ function App() {
           <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
         </svg>
       </button>
-      <div className="w-full flex flex-wrap items-center justify-center gap-3 mb-2 mt-4">
+      <div className="w-full flex flex-wrap items-center justify-center gap-3 mt-30 mb-6 md:mt-4">
         <div
           className="inline-flex items-center h-9 p-0.5 bg-neutral-900 border border-neutral-800 rounded-lg"
           onClick={(e) => {
@@ -116,19 +126,19 @@ function App() {
         >
           <button
             data-filter="All"
-            className={`h-8 px-3.5 text-sm font-medium rounded-md ${highLightedElement === "All" ? "bg-neutral-800" : "bg-red-600"} text-neutral-50  ring-1 ring-neutral-700 cursor-pointer transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500`}
+            className={`h-8 px-3.5 text-sm rounded-md cursor-pointer transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 ${highLightedElement === "All" ? "bg-neutral-800 font-medium text-neutral-50 ring-1 ring-neutral-700" : "bg-transparent text-neutral-400 hover:text-neutral-200"}`}
           >
             All
           </button>
           <button
             data-filter="To-do"
-            className={`h-8 px-3.5 text-sm ${highLightedElement === "To-do" ? "bg-neutral-800" : "bg-red-600"} rounded-md text-neutral-400 hover:text-neutral-200 cursor-pointer transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500`}
+            className={`h-8 px-3.5 text-sm rounded-md cursor-pointer transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 ${highLightedElement === "To-do" ? "bg-neutral-800 font-medium text-neutral-50 ring-1 ring-neutral-700" : "bg-transparent text-neutral-400 hover:text-neutral-200"}`}
           >
             To do
           </button>
           <button
             data-filter="Done"
-            className={`h-8 px-3.5 text-sm rounded-md ${highLightedElement === "Done" ? "bg-neutral-800" : "bg-red-600"} text-neutral-400 hover:text-neutral-200 cursor-pointer transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500`}
+            className={`h-8 px-3.5 text-sm rounded-md cursor-pointer transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 ${highLightedElement === "Done" ? "bg-neutral-800 font-medium text-neutral-50 ring-1 ring-neutral-700" : "bg-transparent text-neutral-400 hover:text-neutral-200"}`}
           >
             Done
           </button>
@@ -176,66 +186,64 @@ function App() {
             <path d="M6 9l6 6l6 -6" />
           </svg>
         </div>
+        <button
+          onClick={() => {
+            if (isItOpened) {
+              return;
+            }
+            setIsItOpened(true);
+          }}
+          aria-label="New habit"
+          className="fixed bottom-4 right-4 z-30 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-neutral-100 text-neutral-900 transition-colors duration-300 outline-none hover:bg-white focus-visible:ring-2 focus-visible:ring-neutral-500 md:static md:h-9 md:w-auto md:gap-2 md:rounded-lg md:px-4 md:text-sm md:font-medium"
+        >
+          <svg
+            className="h-5 w-5 md:h-4 md:w-4"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          <span className="hidden md:inline">New habit</span>
+        </button>
       </div>
-      <div className="flex flex-wrap gap-3  pt-4 pl-4">
-        <AddANewHabitButton
-          isItOpened={isItOpened}
-          setIsItOpened={setIsItOpened}
-        ></AddANewHabitButton>
-        {sortedHabits.map((habit) => {
-          console.log("I am doing so bro");
-          return (
-            <CreateAHabit
-              habits={habits}
-              setAHabit={setAHabit}
-              key={habit.id}
-              isNoteOpen={isNoteOpen}
-              setIsNoteOpen={setIsNoteOpen}
-              habit={habit}
-              forEditing={forEditing}
-              setForEditing={setForEditing}
-              setEditId={setEditId}
-              setIsItOpened={setIsItOpened}
-              setCurrentHabit={setCurrentHabit}
-            />
-          );
-        })}
 
-        {/* {highLightedElement === "All"
-          ? habits.map((habit) => {
-              return (
-                <CreateAHabit
-                  habits={habits}
-                  setAHabit={setAHabit}
-                  key={habit.id}
-                  isNoteOpen={isNoteOpen}
-                  setIsNoteOpen={setIsNoteOpen}
-                  habit={habit}
-                  forEditing={forEditing}
-                  setForEditing={setForEditing}
-                  setEditId={setEditId}
-                  setIsItOpened={setIsItOpened}
-                  setCurrentHabit={setCurrentHabit}
-                />
-              );
-            })
-          : filteredHabits.map((habit) => {
-              return (
-                <CreateAHabit
-                  habits={habits}
-                  setAHabit={setAHabit}
-                  key={habit.id}
-                  isNoteOpen={isNoteOpen}
-                  setIsNoteOpen={setIsNoteOpen}
-                  habit={habit}
-                  forEditing={forEditing}
-                  setForEditing={setForEditing}
-                  setEditId={setEditId}
-                  setIsItOpened={setIsItOpened}
-                  setCurrentHabit={setCurrentHabit}
-                />
-              );
-            })} */}
+      <div className="flex flex-wrap gap-3  pt-6 pl-6">
+        {habits.length > 0 ? (
+          sortedHabits.map((habit) => {
+            console.log("I am doing so bro");
+            return (
+              <CreateAHabit
+                habits={habits}
+                setAHabit={setAHabit}
+                key={habit.id}
+                isNoteOpen={isNoteOpen}
+                setIsNoteOpen={setIsNoteOpen}
+                habit={habit}
+                forEditing={forEditing}
+                setForEditing={setForEditing}
+                setEditId={setEditId}
+                setIsItOpened={setIsItOpened}
+                setCurrentHabit={setCurrentHabit}
+                setShowDeleteWarning={setShowDeleteWarning}
+                setChangedStatus={setChangedStatus}
+              />
+            );
+          })
+        ) : (
+          <>
+            <NoHabitsYetDiv
+              isItOpened={isItOpened}
+              setIsItOpened={setIsItOpened}
+            />
+          </>
+        )}
 
         <HiddenForm
           isItOpened={isItOpened}

@@ -27,7 +27,17 @@ function HiddenForm({
   const [nameError, setNameError] = useState("");
   const [notesError, setNotesError] = useState("");
   const repeatsElement = useRef();
-
+  const includesDay = (day) => {
+    if (repeats.includes(day)) {
+      return "bg-neutral-100 text-neutral-900 ";
+    }
+    return "text-neutral-400";
+  };
+  const resetErrors = () => {
+    setTPDError("");
+    setNotesError("");
+    setNameError("");
+  };
   const resetInput = () => {
     setInputValue("");
   };
@@ -37,10 +47,6 @@ function HiddenForm({
   const resetNotes = () => {
     setNotes("");
   };
-  // const [repeatingHint, setRepeatingHint] = useState(false);
-
-  //   coming soon:
-  //   const [icons,setIcons]=useState(null)
 
   // TPD is Times Per Day.
   let editingTPD = 0;
@@ -74,25 +80,8 @@ function HiddenForm({
       setRepeats(originalRepeats);
       setInputValue(originalInputValue);
       setNotes(originalNote);
-    }
-  }, [forEditing]);
-  useEffect(() => {
-    if (!forEditing) {
+    } else {
       return;
-    }
-    const array = repeatsElement.current.children;
-
-    let repeats2 = repeats.length === 0 ? originalRepeats : repeats;
-
-    for (let i = 0; i < array.length; i += 1) {
-      const val = array[i].dataset.value;
-      const element = array[i];
-
-      if (repeats2.includes(val)) {
-        element.classList.add("bg-neutral-100");
-        element.classList.add("text-neutral-400");
-        element.dataset.activated = true;
-      }
     }
   }, [forEditing]);
 
@@ -158,12 +147,15 @@ function HiddenForm({
       return;
     }
     setRepeats([...repeats, datasetValue]);
+    console.log([...repeats, datasetValue]);
   }
 
   function closeModal() {
+    setRepeats([]);
     resetInput();
     resetNotes();
     resetTPD();
+    resetErrors();
     setIsItOpened(false);
     if (forEditing) {
       setForEditing(false);
@@ -209,10 +201,38 @@ function HiddenForm({
   return (
     <>
       <div
+        tabIndex={-1}
         id="habitModal"
-        className={` ${isItOpened === false ? "hidden" : ""} fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4`}
+        className={` ${isItOpened === false ? "hidden" : ""} fixed outline-none inset-0 bg-black/60 flex items-center justify-center z-50 p-4`}
         onMouseDown={(e) => {
           if (e.target === e.currentTarget) {
+            closeModal();
+          }
+        }}
+        onKeyDown={(e) => {
+          console.log(e.key);
+          if (
+            (e.key !== "Enter" && e.key !== "Escape") ||
+            e.repeat ||
+            e.nativeEvent.isComposing
+          ) {
+            return;
+          }
+          if (e.key === "Enter") {
+            if (
+              e.target.tagName === "TEXTAREA" ||
+              e.target.tagName === "BUTTON"
+            ) {
+              return;
+            }
+            if (forEditing === false) {
+              addAHabit();
+              return;
+            }
+            if (forEditing === true) {
+              editHandler();
+            }
+          } else {
             closeModal();
           }
         }}
@@ -396,65 +416,65 @@ function HiddenForm({
           >
             <div className="flex gap-1.5" ref={repeatsElement}>
               <button
-                data-activated={false}
                 data-value="Su"
+                data-activated={repeats.includes("Su") ? "true" : "false"}
                 onClick={itsClicked}
                 type="button"
-                className="w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer"
+                className={`w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer  ${includesDay("Su")}`}
               >
                 Su
               </button>
               <button
                 data-value="M"
+                data-activated={repeats.includes("M") ? "true" : "false"}
                 type="button"
-                data-activated={false}
                 onClick={itsClicked}
-                className="w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer"
+                className={`w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer  ${includesDay("M")}`}
               >
                 M
               </button>
               <button
-                data-activated={false}
                 data-value="Tu"
+                data-activated={repeats.includes("Tu") ? "true" : "false"}
                 type="button"
                 onClick={itsClicked}
-                className="w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer"
+                className={`w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer  ${includesDay("Tu")}`}
               >
                 Tu
               </button>
               <button
-                data-activated={false}
                 data-value="W"
+                data-activated={repeats.includes("W") ? "true" : "false"}
                 type="button"
                 onClick={itsClicked}
-                className="w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer"
+                className={`w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer  ${includesDay("W")}`}
               >
                 W
               </button>
               <button
-                data-activated={false}
+                data-activated={repeats.includes("Th") ? "true" : "false"}
                 data-value="Th"
                 type="button"
                 onClick={itsClicked}
-                className="w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer"
+                className={`w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer  ${includesDay("Th")}`}
               >
                 Th
               </button>
               <button
-                data-activated={false}
+                data-activated={repeats.includes("F") ? "true" : "false"}
                 data-value="F"
                 type="button"
                 onClick={itsClicked}
-                className="w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer"
+                className={` w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer  ${includesDay("F")}`}
               >
                 F
               </button>
               <button
-                data-activated={false}
+                data-activated={repeats.includes("Sa") ? "true" : "false"}
                 data-value="Sa"
                 type="button"
                 onClick={itsClicked}
-                className="w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer"
+                className={`w-8 h-8 rounded-full text-xs text-neutral-400 border border-neutral-600 cursor-pointer  ${includesDay("Sa")}`}
               >
                 Sa
               </button>

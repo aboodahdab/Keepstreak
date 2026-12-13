@@ -24,7 +24,7 @@
 - [x] Note icon on a card opens the note in a popup
 - [ ] Warning before deleting a habit
 - [ ] Form: Enter to submit, validation and counters (name 50, note 150, times per day 1 to 25), emoji picker, repeat hint
-- [ ] Empty state (message and button when there are no habits)
+- [x] Empty state (message and button when there are no habits)
 - [ ] Data model: completion history per day, `createdAt`, soft delete (`deletedAt`), convert saved habits
 - [ ] Streaks and repeating days
 - [ ] Counter hidden for once-a-day and finished habits
