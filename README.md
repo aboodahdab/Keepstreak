@@ -24,8 +24,8 @@
 - [x] Filter (All / To do / Done) and sort (A to Z, Newest first, Oldest first)
 - [x] Form: click outside to close, name error message
 - [x] Note icon on a card opens the note in a popup
-- [ ] Warning before deleting a habit
-- [ ] Form: Enter to submit, Escape to close form, validation and counters (name 50, note 150, times per day 1 to 25), emoji picker, repeat hint
+- [x] Warning before deleting a habit
+- [x] Form: Enter to submit, Escape to close form, validation and counters (name 50, note 150, times per day 1 to 25), emoji picker (not done yet), repeat hint
 - [x] Empty state (message and button when there are no habits)
 - [ ] Data model: completion history per day, `createdAt`, soft delete (`deletedAt`), convert saved habits
 - [ ] Streaks and repeating days
