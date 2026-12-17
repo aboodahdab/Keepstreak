@@ -36,6 +36,7 @@
 - [ ] Sound effects with a mute toggle
 - [ ] Dark / light theme toggle
 - [ ] Polish: line icons, favicon, project name, responsive form, undo after delete, JSON export and import
+- [ ] Tweaks: Add a button that switches between langauges (En and Ar).
  
 Not planned: separate goal field, reminder notifications.
  
