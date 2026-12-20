@@ -99,6 +99,7 @@ function HiddenForm({
       return;
     }
     const createdAt = getCreatedAt(editId, habits);
+
     const query = {
       done: doneOrNot,
       id: editId,

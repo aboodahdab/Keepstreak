@@ -1,3 +1,6 @@
+// This page powers the whole website. Almost all logic in the website/app comes from this page. It's literally in the name (functions.ts).
+
+const rtf = new Intl.RelativeTimeFormat("en", { numeric: "always" });
 const alphabet = [
   "a",
   "b",
@@ -26,6 +29,7 @@ const alphabet = [
   "y",
   "z",
 ];
+
 // TPD is Times Per Day.
 function getHabitsFromLocalStorage() {
   const data = localStorage.getItem("habits");
@@ -51,14 +55,112 @@ function deleteHabit(habit, setAHabit, habits) {
 }
 
 function deleteFromLocalStorage(id: string, setAHabit, habits) {
+  const arr = [];
   for (let i = 0; i < habits.length; i += 1) {
     const current_habit = habits[i];
     if (current_habit["id"] === id) {
       // remove by index
-      habits = habits.filter((item, index) => index !== i);
+      // habits = habits.filter((item, index) => index !== i);
+      const current_habit2 = current_habit;
+      current_habit2["deleted"] = true;
+      current_habit2["deletedAt"] = Date.now();
+      console.log(current_habit2);
+      arr.push(current_habit2);
+    } else {
+      arr.push(current_habit);
     }
   }
-  setAHabit(habits);
+  setAHabit(arr);
+}
+function calculateDeletionDate(deletedAt) {
+  // the function responsible for calculating deletion dates in DeletedHabitsPage.tsx
+  const now = Date.now();
+  const time = Math.floor((now - deletedAt) / 1000);
+  console.log(time);
+  if (time >= 60) {
+    console.log("mins");
+    let newTime = Math.floor(time / 60);
+    if (newTime >= 60) {
+      console.log("hours");
+      newTime = Math.floor(newTime / 60);
+      if (newTime >= 24) {
+        newTime = Math.floor(newTime / 24);
+        console.log("days", newTime);
+
+        if (newTime >= 30) {
+          newTime = Math.floor(newTime / 30);
+          if (newTime >= 12) {
+            newTime = Math.floor(newTime / 12);
+            return {
+              time: newTime,
+              category: "y",
+              msg: `Deleted ${rtf.format(-newTime, "year")}`,
+            };
+          }
+
+          return {
+            time: newTime,
+            category: "mo",
+            msg: `Deleted ${rtf.format(-newTime, "month")}`,
+          };
+        }
+
+        return {
+          time: newTime,
+          category: "d",
+          msg: `Deleted ${rtf.format(-newTime, "day")}`,
+        };
+      }
+      return {
+        time: newTime,
+        category: "h",
+        msg: `Deleted ${rtf.format(-newTime, "second")}`,
+      };
+    }
+    return {
+      time: newTime,
+      category: "m",
+      msg: `Deleted ${rtf.format(-newTime, "minute")}`,
+    };
+  }
+
+  if (time <= 10) {
+    return {
+      time: time,
+      category: "s",
+      msg: `Deleted ${rtf.format(-time, "second")}
+`,
+    };
+  }
+  return {
+    time: time,
+    category: "s",
+    msg: `Deleted ${rtf.format(-time, "second")}`,
+  };
+}
+function deleteForever(habits, setAHabit, id) {
+  const arr = [];
+  for (let i = 0; i < habits.length; i += 1) {
+    if (habits[i]["id"] !== id) {
+      arr.push(habits[i]);
+    }
+  }
+  setAHabit(arr);
+}
+function restoreHabit(habits, setAHabit, id) {
+  const arr = [];
+  for (let i = 0; i < habits.length; i += 1) {
+    if (habits[i]["id"] === id) {
+      const obj = habits[i];
+      delete obj["deleted"];
+      delete obj["deletedAt"];
+      console.log(obj,"objjj2384u284")
+      arr.push(obj);
+    } else {
+      arr.push(habits[i]);
+    }
+  }
+  setAHabit(arr);
 }
 
 function editHabit(editingData, id, setAHabit, habits) {
@@ -254,8 +356,11 @@ function getCreatedAt(id, habits) {
   }
 }
 
-// Export all functions.
+// Export all functions, AKA goods.
 export {
+  restoreHabit,
+  deleteForever,
+  calculateDeletionDate,
   getCreatedAt,
   sortingHandler,
   numberHabit,
