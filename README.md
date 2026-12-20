@@ -30,13 +30,14 @@
 - [ ] Data model: completion history per day, `createdAt`, soft delete (`deletedAt`), convert saved habits
 - [ ] Streaks and repeating days
 - [ ] Counter hidden for once-a-day and finished habits
-- [ ] Dashboard: today's progress, best streak, weekly rate
-- [ ] Recently deleted view (restore or delete forever) and a settings area
+- [x] Dashboard: today's progress, best streak, weekly rate
+- [x] Recently deleted view (restore or delete forever)
+- [ ] Settings
 - [ ] History calendar for each habit
 - [ ] Sound effects with a mute toggle
 - [ ] Dark / light theme toggle
-- [ ] Polish: line icons, favicon, project name, responsive form, undo after delete, JSON export and import
-- [ ] Tweaks: Add a button that switches between langauges (En and Ar).
+- [ ] Polish: line icons, favicon, project name, responsive form, undo after delete, JSON export and import,slower transitions
+- [ ] Language switching: Add a button that switches between langauges (En and Ar).
  
 Not planned: separate goal field, reminder notifications.
  
