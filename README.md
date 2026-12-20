@@ -17,7 +17,7 @@
 
 </div>
 
-## To do
+##  To do
  
 - [x] CRUD: create, read, update, and delete habits, saved in localStorage
 - [x] Mark done button with an x/y counter, undo, and a green done state
@@ -41,5 +41,10 @@
  
 Not planned: separate goal field, reminder notifications.
  
-## Tech stack:coming soon
-## How to run:coming soon
+##   Tech Stack:
+![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![LocalStorage](https://img.shields.io/badge/LocalStorage-808080?style=flat-square)
+![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
+##  How to run:coming soon
