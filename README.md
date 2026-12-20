@@ -29,7 +29,7 @@
 - [x] Empty state (message and button when there are no habits)
 - [ ] Data model: completion history per day, `createdAt`, soft delete (`deletedAt`), convert saved habits
 - [ ] Streaks and repeating days
-- [ ] Counter hidden for once-a-day and finished habits
+- [x] Counter hidden for once-a-day and finished habits
 - [x] Dashboard: today's progress, best streak, weekly rate
 - [x] Recently deleted view (restore or delete forever)
 - [ ] Settings
