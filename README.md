@@ -27,7 +27,7 @@
 - [x] Warning before deleting a habit
 - [x] Form: Enter to submit, Escape to close form, validation and counters (name 50, note 150, times per day 1 to 25), emoji picker (not done yet), repeat hint
 - [x] Empty state (message and button when there are no habits)
-- [ ] Data model: completion history per day, `createdAt`, soft delete (`deletedAt`), convert saved habits
+- [x] Data model: completion history per day, `createdAt`, soft delete (`deletedAt`), convert saved habits
 - [ ] Streaks and repeating days
 - [x] Counter hidden for once-a-day and finished habits
 - [x] Dashboard: today's progress, best streak, weekly rate
@@ -44,7 +44,9 @@ Not planned: separate goal field, reminder notifications.
 ##   Tech Stack:
 ![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=black)
 ![LocalStorage](https://img.shields.io/badge/LocalStorage-808080?style=flat-square)
 ![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
 ![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
+
 ##  How to run:coming soon
